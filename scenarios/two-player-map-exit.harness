@@ -1,0 +1,25 @@
+# Two players: lobby → shop → map → leave (no battle)
+client-create
+client-create
+
+lobby-connect 1
+lobby-connect 2
+
+create-room 1 --max 2
+join-room 2 --room-id $ROOM_ID_1
+
+ready-on 1
+ready-on 2
+wait-all-ready 1
+
+map-init 1
+map-init 2
+map-select-default 1
+map-select-default 2
+wait-map-commit 1
+
+leave-room 2
+leave-room 1
+
+client-destroy 2
+client-destroy 1

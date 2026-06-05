@@ -1,0 +1,100 @@
+########################
+# Unity 生成目录
+########################
+
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+########################
+# IDE / 编辑器
+########################
+
+.vs/
+.vscode/
+
+# Rider / IntelliJ
+.idea/*
+!.idea/.gitignore
+!.idea/codeStyles/
+!.idea/codeStyles/**
+!.idea/inspectionProfiles/
+!.idea/inspectionProfiles/**
+!.idea/dictionaries/
+!.idea/dictionaries/**
+
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.sln.iml
+*.sln.DotSettings.user
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.ide
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+
+########################
+# 操作系统
+########################
+
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+########################
+# Unity / 构建产物
+########################
+
+TestResults/
+.gradle/
+ExportedObj/
+ServerData/
+*.stacktrace
+*.dmp
+*.apk
+*.aab
+*.unitypackage
+*.app
+sysinfo.txt
+crashlytics-build.properties
+.crashlytics-build.properties
+
+########################
+# Packages
+########################
+
+Packages/manifest.tmp
+
+########################
+# 本仓库专用
+########################
+
+# Junction 链接到 Software_client（通过 setup.ps1 重建）
+Assets/_LinkScripts/
+Assets/_LinkAutomation/
+
+# 多进程 one-shot / player-slot 运行时协调文件
+coord/
+
+########################
+# Cursor / Agent 工作区输出
+########################
+
+.workspace/

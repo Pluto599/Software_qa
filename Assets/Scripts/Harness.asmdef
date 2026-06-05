@@ -1,0 +1,19 @@
+{
+    "name": "Harness",
+    "rootNamespace": "Harness",
+    "references": [
+        "Automation",
+        "Network",
+        "Data",
+        "Constants"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,4 @@
+# Minimal smoke: create → status → destroy
+client-create
+status
+client-destroy 1
