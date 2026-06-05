@@ -23,6 +23,7 @@ namespace Harness.Cli {
         public NetworkEndpointConfig ToEndpointConfig() {
             return new NetworkEndpointConfig {
                 Host = Host,
+                DefaultTimeoutSeconds = 120f,
                 BattleIdleTimeoutSeconds = BattleTimeoutSec
             };
         }

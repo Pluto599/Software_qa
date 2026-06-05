@@ -8,7 +8,9 @@ param(
 
     [int]$BaseIpcPort = 19000,
 
-    [double]$BattleTimeoutSec = 30
+    [double]$BattleTimeoutSec = 30,
+
+    [int]$WorkerBootTimeoutSec = 180
 
 )
 
@@ -49,6 +51,42 @@ function Resolve-ProjectPath {
     if ($env:HARNESS_PROJECT_PATH) { return (Resolve-Path $env:HARNESS_PROJECT_PATH).Path }
 
     return (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
+
+}
+
+
+
+function Ensure-WorkerProjectPath {
+
+    param([int]$ClientId, [string]$BaseProjectPath)
+
+    if ($ClientId -le 1) { return $BaseProjectPath }
+
+    $cloneRoot = Join-Path $BaseProjectPath "worker-clones\client_$ClientId"
+
+    if (-not (Test-Path $cloneRoot)) {
+
+        New-Item -ItemType Directory -Force -Path $cloneRoot | Out-Null
+
+        foreach ($dir in @("Assets", "Packages", "ProjectSettings")) {
+
+            $target = Join-Path $BaseProjectPath $dir
+
+            $link = Join-Path $cloneRoot $dir
+
+            if (-not (Test-Path $target)) { throw "Missing $target for worker clone" }
+
+            if (Test-Path $link) { continue }
+
+            New-Item -ItemType Junction -Path $link -Target $target | Out-Null
+
+        }
+
+        Write-Host "Created worker project clone: $cloneRoot"
+
+    }
+
+    return (Resolve-Path $cloneRoot).Path
 
 }
 
@@ -132,7 +170,9 @@ function Get-IpcTimeoutMs {
 
         "battle-idle" { return [int](($BattleTimeoutSec + 60) * 1000) }
 
-        { $_ -in @("wait-map-commit", "wait-all-ready", "wait-room-phase", "battle-ready") } { return 120000 }
+        { $_ -in @("wait-map-commit", "wait-all-ready", "wait-room-phase", "wait-battle-start") } { return 120000 }
+
+        "status" { return 60000 }
 
         default { return 60000 }
 
@@ -436,6 +476,12 @@ function Build-IpcPayload {
 
         }
 
+        "wait-battle-start" {
+
+            return $null
+
+        }
+
         "battle-idle" {
 
             $timeout = if ($Options.timeoutSeconds) { [double]$Options.timeoutSeconds } else { [double]$BattleTimeoutSec }
@@ -520,11 +566,13 @@ function Start-ClientCreate {
 
     $ipcPort = $script:BaseIpcPort + $clientId
 
+    $workerProject = Ensure-WorkerProjectPath -ClientId $clientId -BaseProjectPath $ProjectPath
+
     $args = @(
 
         "-batchmode", "-nographics",
 
-        "-projectPath", "`"$ProjectPath`"",
+        "-projectPath", "`"$workerProject`"",
 
         "-executeMethod", "Harness.Cli.CliEntry.Main",
 
@@ -560,7 +608,7 @@ function Start-ClientCreate {
 
     $Registry[$clientId] = $record
 
-    if (-not (Wait-WorkerReady -Port $ipcPort)) {
+    if (-not (Wait-WorkerReady -Port $ipcPort -TimeoutSec $WorkerBootTimeoutSec)) {
 
         $record.State = "boot-timeout"
 
@@ -606,7 +654,7 @@ function Start-ClientDestroy {
 
     if ($record.Process -and -not $record.Process.HasExited) {
 
-        if (-not $record.Process.WaitForExit(15000)) { $record.Process.Kill($true) }
+        if (-not $record.Process.WaitForExit(15000)) { $record.Process.Kill() }
 
     }
 
@@ -670,6 +718,8 @@ Per-client (require clientId):
 
   battle-ready <id>
 
+  wait-battle-start <id>
+
   battle-idle <id> [--timeout N]
 
 
@@ -720,7 +770,7 @@ $script:ClientVerbs = @(
 
     "wait-all-ready", "wait-room-phase", "wait-map-commit",
 
-    "battle-ready", "battle-idle"
+    "battle-ready", "wait-battle-start", "battle-idle"
 
 )
 

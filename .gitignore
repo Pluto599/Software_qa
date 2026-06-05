@@ -93,6 +93,9 @@ Assets/_LinkAutomation/
 # 多进程 one-shot / player-slot 运行时协调文件
 coord/
 
+# 多 Worker 并行时的 junction 克隆工程（orchestrator 自动创建）
+worker-clones/
+
 ########################
 # Cursor / Agent 工作区输出
 ########################

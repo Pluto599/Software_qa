@@ -87,7 +87,7 @@ namespace Harness.Bootstrap {
             string error = null;
             bool completed = false;
 
-            yield return m_router.Execute(
+            var routine = m_router.Execute(
                     work.Action,
                     work.PayloadJson,
                     value => {
@@ -99,8 +99,21 @@ namespace Harness.Bootstrap {
                         completed = true;
                     });
 
+            while (true) {
+                try {
+                    if (!routine.MoveNext())
+                        break;
+                } catch (Exception ex) {
+                    error = ex.Message;
+                    completed = true;
+                    break;
+                }
+
+                yield return routine.Current;
+            }
+
             if (!completed)
-                yield break;
+                error = "Action completed without IPC result";
 
             if (error != null)
                 work.Respond(false, error);

@@ -89,6 +89,9 @@ namespace Harness.Worker {
                 case "battle-ready":
                     yield return BattleReady(onResult, onError);
                     yield break;
+                case "wait-battle-start":
+                    yield return WaitBattleStart(onResult, onError);
+                    yield break;
                 case "battle-idle":
                     yield return BattleIdle(payloadJson, onResult, onError);
                     yield break;
@@ -267,7 +270,11 @@ namespace Harness.Worker {
         IEnumerator BattleReady(Action<object> onResult, Action<string> onError) {
             yield return m_client.Battle.Connect();
             yield return m_client.Battle.PlayerReady();
-            yield return m_client.Battle.WaitForBattleStart();
+            onResult?.Invoke(new WorkerOkResponse());
+        }
+
+        IEnumerator WaitBattleStart(Action<object> onResult, Action<string> onError) {
+            yield return m_client.Battle.WaitForBattleStart(m_client.Lobby);
             onResult?.Invoke(new WorkerOkResponse());
         }
 
@@ -292,7 +299,7 @@ namespace Harness.Worker {
             snapshot.inRoom = m_client.Lobby.IsInRoom;
             snapshot.roomId = m_client.Lobby.RoomId;
 
-            if (PlayerData.IsInit()) {
+            if (PlayerData.IsInit() && m_client.Lobby.IsInRoom) {
                 GetStateStatusResponse serverStatus = null;
                 yield return m_client.Lobby.GetStateStatus(value => serverStatus = value);
                 if (serverStatus != null) {

@@ -20,6 +20,7 @@ wait-map-commit 1
 
 battle-ready 1
 battle-ready 2
+wait-battle-start 1
 battle-idle 1
 battle-idle 2
 
